@@ -1,6 +1,7 @@
 defmodule PrometheusPlugsTest do
   use ExUnit.Case
-  use Plug.Test
+  import Plug.Test
+  import Plug.Conn
   ## doctest Plug.PrometheusCollector
   ## doctest Plug.PrometheusExporter
 

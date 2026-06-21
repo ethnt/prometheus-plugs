@@ -51,8 +51,6 @@ defmodule Prometheus.PlugExporter do
   ```
   """
 
-  require Logger
-
   use Prometheus.Metric
 
   use Prometheus.Config,
@@ -71,7 +69,7 @@ defmodule Prometheus.PlugExporter do
     module_name = __CALLER__.module
 
     registry = Config.registry(module_name)
-    path = Plug.Router.Utils.split(Config.path(module_name))
+    path = String.split(Config.path(module_name), "/", trim: true)
     auth = Config.auth(module_name)
     format = normalize_format(Config.format(module_name))
 
@@ -144,19 +142,19 @@ defmodule Prometheus.PlugExporter do
                   :accept_header.negotiate(
                     accept,
                     [
-                      {:prometheus_text_format.content_type(), :prometheus_text_format},
-                      {:prometheus_protobuf_format.content_type(), :prometheus_protobuf_format}
+                      {unquote(:prometheus_text_format.content_type()), :prometheus_text_format},
+                      {unquote(:prometheus_protobuf_format.content_type()), :prometheus_protobuf_format}
                     ]
                   )
 
-                {format.content_type, format}
+                {format.content_type(), format}
               rescue
                 ErlangError ->
                   {unquote(:prometheus_text_format.content_type()), :prometheus_text_format}
               end
             end
           else
-            {format.content_type, format}
+            {format.content_type(), format}
           end
         )
       end
